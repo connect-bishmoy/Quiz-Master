@@ -21,7 +21,7 @@
 
         :root {
             --bg: #050508;
-            --surface: rgba(15, 15, 25, 0.6); /* More transparent for the glow */
+            --surface: rgba(15, 15, 25, 0.65); 
             --border: rgba(167, 139, 250, 0.2);
             --primary: #a78bfa;
             --primary-hover: #c4b5fd;
@@ -29,6 +29,7 @@
             --text-muted: #94a3b8;
             --success: #34d399;
             --error: #f87171;
+            --warning: #fbbf24;
         }
 
         body {
@@ -41,15 +42,13 @@
             overflow-x: hidden;
         }
 
-        /* The Spark Badge Canvas Background */
         #spark-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: -1;
-            pointer-events: none;
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; pointer-events: none;
+        }
+        #confetti-canvas {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 100; pointer-events: none; display: none;
         }
 
         /* Navbar */
@@ -61,276 +60,162 @@
             border-bottom: 1px solid rgba(255,255,255,0.05);
             background: rgba(5, 5, 8, 0.3);
             backdrop-filter: blur(10px);
+            position: relative; z-index: 10;
         }
         .logo {
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 24px;
-            font-weight: 700;
-            letter-spacing: -0.05em;
+            font-size: 24px; font-weight: 700; letter-spacing: -0.05em;
             color: var(--primary);
             text-shadow: 0 0 15px rgba(167, 139, 250, 0.5);
         }
         .badge {
-            background: rgba(167, 139, 250, 0.1);
-            color: var(--primary);
-            padding: 6px 12px;
-            border-radius: 99px;
-            font-size: 12px;
-            font-weight: 600;
-            border: 1px solid rgba(167, 139, 250, 0.3);
+            background: rgba(167, 139, 250, 0.1); color: var(--primary);
+            padding: 6px 12px; border-radius: 99px; font-size: 12px;
+            font-weight: 600; border: 1px solid rgba(167, 139, 250, 0.3);
             box-shadow: 0 0 10px rgba(167, 139, 250, 0.2);
         }
 
         /* Main Container */
         .container {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px 20px;
-            position: relative;
-            z-index: 10;
+            flex: 1; display: flex; justify-content: center; align-items: center;
+            padding: 40px 20px; position: relative; z-index: 10;
         }
 
         /* Glass Panel */
         .glass-panel {
             background: var(--surface);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 40px;
-            width: 100%;
-            max-width: 700px;
-            box-shadow: 
-                0 20px 50px rgba(0,0,0,0.8),
-                inset 0 1px 0 rgba(255,255,255,0.1),
-                0 0 40px rgba(167, 139, 250, 0.1); /* Glow behind panel */
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border); border-radius: 24px;
+            padding: 40px; width: 100%; max-width: 700px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1), 0 0 40px rgba(167, 139, 250, 0.1);
             transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* ============================================================
-           SCREEN 1: UPLOAD
-           ============================================================ */
+        /* Screens */
         .screen { display: none; animation: fadeIn 0.4s ease; }
         .screen.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .hero-title {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            text-align: center;
-            line-height: 1.1;
-        }
-        .hero-title span { 
-            color: var(--primary); 
-            text-shadow: 0 0 20px rgba(167, 139, 250, 0.6);
-        }
-        .hero-subtitle {
-            text-align: center;
-            color: var(--text-muted);
-            margin-bottom: 30px;
-        }
+        /* Upload Screen */
+        .hero-title { font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; text-align: center; line-height: 1.1; }
+        .hero-title span { color: var(--primary); text-shadow: 0 0 20px rgba(167, 139, 250, 0.6); }
+        .hero-subtitle { text-align: center; color: var(--text-muted); margin-bottom: 30px; }
 
         .upload-zone {
-            border: 2px dashed rgba(167, 139, 250, 0.4);
-            border-radius: 16px;
-            padding: 40px 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            background: rgba(167, 139, 250, 0.03);
-            margin-bottom: 24px;
+            border: 2px dashed rgba(167, 139, 250, 0.4); border-radius: 16px;
+            padding: 40px 20px; text-align: center; cursor: pointer;
+            transition: all 0.3s; background: rgba(167, 139, 250, 0.03); margin-bottom: 24px;
         }
-        .upload-zone:hover { 
-            background: rgba(167, 139, 250, 0.08); 
-            border-color: var(--primary); 
-            box-shadow: 0 0 20px rgba(167, 139, 250, 0.2);
-        }
+        .upload-zone:hover { background: rgba(167, 139, 250, 0.08); border-color: var(--primary); box-shadow: 0 0 20px rgba(167, 139, 250, 0.2); }
         .upload-zone input { display: none; }
         .upload-icon { font-size: 40px; margin-bottom: 10px; filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.5)); }
         .upload-text { font-weight: 600; color: var(--primary); }
-        
-        .settings-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 24px;
+
+        /* Leaderboard Preview on Upload */
+        .leaderboard-preview {
+            background: rgba(0,0,0,0.3); border-radius: 12px; padding: 16px;
+            margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.05);
         }
-        
+        .leaderboard-preview h3 { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .lb-row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .lb-row:last-child { border-bottom: none; }
+        .lb-name { color: var(--text-muted); }
+        .lb-score { font-weight: 700; color: var(--primary); }
+
+        .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
         label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--text-muted); }
         select {
-            width: 100%;
-            padding: 14px;
-            background: rgba(0,0,0,0.5);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 12px;
-            color: white;
-            font-family: 'Outfit', sans-serif;
-            font-size: 15px;
-            outline: none;
-            cursor: pointer;
-            transition: all 0.3s;
+            width: 100%; padding: 14px; background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+            color: white; font-family: 'Outfit', sans-serif; font-size: 15px;
+            outline: none; cursor: pointer; transition: all 0.3s;
         }
-        select:focus { 
-            border-color: var(--primary); 
-            box-shadow: 0 0 10px rgba(167, 139, 250, 0.2);
-        }
+        select:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(167, 139, 250, 0.2); }
         option { background: #111; }
 
         .btn {
-            width: 100%;
-            padding: 16px;
-            background: var(--primary);
-            color: #000;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(167, 139, 250, 0.4);
+            width: 100%; padding: 16px; background: var(--primary); color: #000;
+            border: none; border-radius: 12px; font-size: 16px; font-weight: 700;
+            cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(167, 139, 250, 0.4);
         }
-        .btn:hover { 
-            background: var(--primary-hover); 
-            transform: translateY(-2px); 
-            box-shadow: 0 6px 25px rgba(167, 139, 250, 0.6);
-        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 6px 25px rgba(167, 139, 250, 0.6); }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
-        /* ============================================================
-           SCREEN 2: LOADING
-           ============================================================ */
+        /* Loading Screen */
         .loading-box { text-align: center; padding: 40px 0; }
         .spinner {
-            width: 60px; height: 60px;
-            border: 4px solid rgba(167, 139, 250, 0.1);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            margin: 0 auto 20px;
-            animation: spin 1s linear infinite;
-            box-shadow: 0 0 20px rgba(167, 139, 250, 0.2);
+            width: 60px; height: 60px; border: 4px solid rgba(167, 139, 250, 0.1);
+            border-top-color: var(--primary); border-radius: 50%; margin: 0 auto 20px;
+            animation: spin 1s linear infinite; box-shadow: 0 0 20px rgba(167, 139, 250, 0.2);
         }
         @keyframes spin { to { transform: rotate(360deg); } }
         .loading-text { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: var(--primary); }
         .loading-sub { color: var(--text-muted); font-size: 14px; }
 
-        /* ============================================================
-           SCREEN 3: QUIZ
-           ============================================================ */
+        /* Quiz Screen */
         .quiz-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-muted);
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; font-size: 14px; font-weight: 600; color: var(--text-muted);
         }
-        .progress-bar {
-            width: 100%;
-            height: 6px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 99px;
-            margin-bottom: 30px;
-            overflow: hidden;
-        }
-        .progress-fill {
-            height: 100%;
-            background: var(--primary);
-            width: 0%;
-            transition: width 0.3s ease;
-            box-shadow: 0 0 10px var(--primary);
-        }
+        .timer { font-family: 'Space Grotesk', monospace; font-size: 16px; color: var(--warning); display: flex; align-items: center; gap: 6px; }
+        .progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; margin-bottom: 30px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; box-shadow: 0 0 10px var(--primary); }
 
-        .question-text {
-            font-size: 1.4rem;
-            font-weight: 500;
-            line-height: 1.4;
-            margin-bottom: 24px;
-        }
-        .blank-highlight {
-            color: var(--primary);
-            font-weight: 700;
-            text-decoration: underline;
-            text-shadow: 0 0 8px rgba(167, 139, 250, 0.5);
-        }
+        .question-text { font-size: 1.4rem; font-weight: 500; line-height: 1.4; margin-bottom: 24px; }
+        .blank-highlight { color: var(--primary); font-weight: 700; text-decoration: underline; text-shadow: 0 0 8px rgba(167, 139, 250, 0.5); }
 
-        .options-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+        .options-grid { display: flex; flex-direction: column; gap: 12px; }
         .option-btn {
-            padding: 16px 20px;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 12px;
-            color: white;
-            text-align: left;
-            font-size: 16px;
-            font-family: 'Outfit', sans-serif;
-            cursor: pointer;
-            transition: all 0.2s;
+            padding: 16px 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; color: white; text-align: left; font-size: 16px;
+            font-family: 'Outfit', sans-serif; cursor: pointer; transition: all 0.2s;
         }
-        .option-btn:hover { 
-            background: rgba(167, 139, 250, 0.1); 
-            border-color: rgba(167, 139, 250, 0.5); 
-        }
-        .option-btn.selected { 
-            background: rgba(167, 139, 250, 0.2); 
-            border-color: var(--primary); 
-            box-shadow: 0 0 15px rgba(167, 139, 250, 0.3);
-        }
-        .option-btn.correct { 
-            background: rgba(52, 211, 153, 0.15); 
-            border-color: var(--success); 
-            color: var(--success);
-            box-shadow: 0 0 15px rgba(52, 211, 153, 0.2);
-        }
-        .option-btn.wrong { 
-            background: rgba(248, 113, 113, 0.15); 
-            border-color: var(--error); 
-            color: var(--error);
-        }
+        .option-btn:hover { background: rgba(167, 139, 250, 0.1); border-color: rgba(167, 139, 250, 0.5); }
+        .option-btn.selected { background: rgba(167, 139, 250, 0.2); border-color: var(--primary); box-shadow: 0 0 15px rgba(167, 139, 250, 0.3); }
+        .option-btn.correct { background: rgba(52, 211, 153, 0.15); border-color: var(--success); color: var(--success); box-shadow: 0 0 15px rgba(52, 211, 153, 0.2); }
+        .option-btn.wrong { background: rgba(248, 113, 113, 0.15); border-color: var(--error); color: var(--error); }
         
         .next-btn { margin-top: 24px; display: none; }
 
-        /* ============================================================
-           SCREEN 4: RESULTS
-           ============================================================ */
+        /* Results Screen */
         .result-box { text-align: center; }
         .score-circle {
-            width: 150px; height: 150px;
-            border-radius: 50%;
-            border: 4px solid var(--primary);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            margin: 0 auto 24px;
-            box-shadow: 
-                0 0 30px rgba(167, 139, 250, 0.3),
-                inset 0 0 20px rgba(167, 139, 250, 0.2);
+            width: 150px; height: 150px; border-radius: 50%; border: 4px solid var(--primary);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            margin: 0 auto 24px; box-shadow: 0 0 30px rgba(167, 139, 250, 0.3), inset 0 0 20px rgba(167, 139, 250, 0.2);
         }
         .score-num { font-size: 3rem; font-weight: 700; line-height: 1; color: var(--primary); text-shadow: 0 0 20px rgba(167, 139, 250, 0.8); }
         .score-total { font-size: 1.2rem; color: var(--text-muted); }
         .result-title { font-size: 1.8rem; margin-bottom: 10px; }
-        .result-sub { color: var(--text-muted); margin-bottom: 30px; }
+        .result-sub { color: var(--text-muted); margin-bottom: 24px; }
+
+        .save-score-box {
+            display: flex; gap: 10px; margin-bottom: 24px; max-width: 400px; margin-left: auto; margin-right: auto;
+        }
+        .save-score-box input {
+            flex: 1; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.5); color: white; outline: none; font-family: 'Outfit', sans-serif;
+        }
+        .save-score-box input:focus { border-color: var(--primary); }
+        .save-score-box button {
+            padding: 12px 20px; background: var(--success); color: #000; border: none;
+            border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s;
+        }
+        .save-score-box button:hover { background: #10b981; }
 
         @media (max-width: 600px) {
             .glass-panel { padding: 24px; }
             .hero-title { font-size: 2rem; }
             .settings-grid { grid-template-columns: 1fr; }
             .navbar { padding: 16px 20px; }
+            .save-score-box { flex-direction: column; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Spark Badge Background Canvas -->
     <canvas id="spark-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
 
     <nav class="navbar">
         <div class="logo">QUIZ MASTER.</div>
@@ -350,6 +235,12 @@
                     <div class="upload-icon">📄</div>
                     <div class="upload-text" id="uploadText">Click to Upload PDF</div>
                 </label>
+
+                <!-- Leaderboard Preview -->
+                <div class="leaderboard-preview" id="leaderboardPreview" style="display: none;">
+                    <h3>🏆 Top Scores on this Device</h3>
+                    <div id="leaderboardList"></div>
+                </div>
 
                 <div class="settings-grid">
                     <div>
@@ -386,6 +277,7 @@
             <div class="screen" id="screen-quiz">
                 <div class="quiz-header">
                     <span id="qCounter">Question 1 of 10</span>
+                    <div class="timer" id="timerDisplay">⏱️ 03:00</div>
                     <span id="qScore">Score: 0</span>
                 </div>
                 <div class="progress-bar">
@@ -393,9 +285,7 @@
                 </div>
                 
                 <div class="question-text" id="questionText"></div>
-
                 <div class="options-grid" id="optionsGrid"></div>
-
                 <button class="btn next-btn" id="nextBtn">Next Question →</button>
             </div>
 
@@ -408,6 +298,13 @@
                     </div>
                     <h2 class="result-title" id="resultTitle">Great Job!</h2>
                     <p class="result-sub" id="resultSub">You've completed the quiz.</p>
+                    
+                    <!-- Save Score Form -->
+                    <div class="save-score-box" id="saveScoreBox">
+                        <input type="text" id="playerName" placeholder="Enter your name" maxlength="15">
+                        <button id="saveScoreBtn">Save to Leaderboard</button>
+                    </div>
+
                     <button class="btn" onclick="location.reload()">Generate Another Quiz</button>
                 </div>
             </div>
@@ -415,9 +312,6 @@
         </div>
     </main>
 
-    <!-- ============================================================
-         JAVASCRIPT
-         ============================================================ -->
     <script>
         // Setup PDF.js
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -425,13 +319,13 @@
         /* ============================================================
            1. SPARK BADGE ENGINE (Canvas 2D)
            ============================================================ */
-        const canvas = document.getElementById('spark-canvas');
-        const ctx = canvas.getContext('2d');
+        const sparkCanvas = document.getElementById('spark-canvas');
+        const ctx = sparkCanvas.getContext('2d');
         let width, height;
 
         function resizeCanvas() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
+            width = sparkCanvas.width = window.innerWidth;
+            height = sparkCanvas.height = window.innerHeight;
         }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
@@ -442,27 +336,23 @@
         class Spark {
             constructor() {
                 this.reset();
-                this.y = Math.random() * height; // Start random on load
+                this.y = Math.random() * height; 
             }
             reset() {
                 this.x = Math.random() * width;
-                this.y = -20; // Start above screen
+                this.y = -20;
                 this.size = Math.random() * 2 + 0.5;
                 this.baseSpeedY = Math.random() * 1.5 + 0.5;
                 this.speedX = (Math.random() - 0.5) * 0.5;
                 this.alpha = Math.random() * 0.6 + 0.2;
-                this.color = Math.random() > 0.5 ? '167, 139, 250' : '139, 92, 246'; // Purple variants
+                this.color = Math.random() > 0.5 ? '167, 139, 250' : '139, 92, 246';
                 this.angle = Math.random() * Math.PI * 2;
             }
             update() {
-                // Add curl noise (swirling effect)
                 this.angle += 0.02;
                 this.x += Math.sin(this.angle) * 0.5 + this.speedX;
                 this.y += this.baseSpeedY;
-
-                if (this.y > height + 20) {
-                    this.reset();
-                }
+                if (this.y > height + 20) this.reset();
             }
             draw() {
                 ctx.beginPath();
@@ -471,34 +361,131 @@
                 ctx.shadowBlur = 15;
                 ctx.shadowColor = `rgba(${this.color}, 0.8)`;
                 ctx.fill();
-                ctx.shadowBlur = 0; // Reset for performance
+                ctx.shadowBlur = 0;
             }
         }
 
-        for (let i = 0; i < numParticles; i++) {
-            particles.push(new Spark());
-        }
+        for (let i = 0; i < numParticles; i++) particles.push(new Spark());
 
         function animateSparks() {
             ctx.clearRect(0, 0, width, height);
-            // Draw a subtle background gradient
             let grad = ctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, width);
             grad.addColorStop(0, '#0a0a14');
             grad.addColorStop(1, '#050508');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, width, height);
 
-            particles.forEach(p => {
-                p.update();
-                p.draw();
-            });
+            particles.forEach(p => { p.update(); p.draw(); });
             requestAnimationFrame(animateSparks);
         }
         animateSparks();
 
+        /* ============================================================
+           2. CONFETTI ENGINE
+           ============================================================ */
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiActive = false;
+
+        function fireConfetti() {
+            confettiCanvas.style.display = 'block';
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            confettiParticles = [];
+            
+            const colors = ['#a78bfa', '#34d399', '#fbbf24', '#f87171', '#60a5fa'];
+            
+            for (let i = 0; i < 150; i++) {
+                confettiParticles.push({
+                    x: window.innerWidth / 2,
+                    y: window.innerHeight / 2,
+                    vx: (Math.random() - 0.5) * 20,
+                    vy: (Math.random() - 0.5) * 20 - 5,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 20,
+                    life: 100 + Math.random() * 50
+                });
+            }
+            confettiActive = true;
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            if (!confettiActive) return;
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            
+            let alive = false;
+            confettiParticles.forEach(p => {
+                if (p.life <= 0) return;
+                alive = true;
+                
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.5; // gravity
+                p.vx *= 0.98; // friction
+                p.rotation += p.rotSpeed;
+                p.life -= 1;
+
+                cCtx.save();
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate(p.rotation * Math.PI / 180);
+                cCtx.fillStyle = p.color;
+                cCtx.globalAlpha = Math.max(0, p.life / 50);
+                cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                cCtx.restore();
+            });
+
+            if (alive) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                confettiActive = false;
+                confettiCanvas.style.display = 'none';
+            }
+        }
 
         /* ============================================================
-           2. QUIZ LOGIC
+           3. LEADERBOARD LOGIC
+           ============================================================ */
+        function loadLeaderboard() {
+            const scores = JSON.parse(localStorage.getItem('quizScores') || '[]');
+            const list = document.getElementById('leaderboardList');
+            const preview = document.getElementById('leaderboardPreview');
+            
+            if (scores.length > 0) {
+                preview.style.display = 'block';
+                list.innerHTML = scores.map((s, i) => `
+                    <div class="lb-row">
+                        <span class="lb-name">${i + 1}. ${s.name}</span>
+                        <span class="lb-score">${s.score}/10</span>
+                    </div>
+                `).join('');
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        document.getElementById('saveScoreBtn').addEventListener('click', () => {
+            const nameInput = document.getElementById('playerName');
+            const name = nameInput.value.trim() || "Anonymous Student";
+            
+            let scores = JSON.parse(localStorage.getItem('quizScores') || '[]');
+            scores.push({ name: name, score: score });
+            scores.sort((a, b) => b.score - a.score);
+            scores = scores.slice(0, 5); // Keep Top 5
+            
+            localStorage.setItem('quizScores', JSON.stringify(scores));
+            
+            document.getElementById('saveScoreBox').innerHTML = `<p style="color: var(--success); font-weight: 600;">✅ Score saved to Leaderboard!</p>`;
+            loadLeaderboard();
+        });
+
+        loadLeaderboard(); // Load on start
+
+        /* ============================================================
+           4. QUIZ CORE LOGIC
            ============================================================ */
         const screens = {
             upload: document.getElementById('screen-upload'),
@@ -516,6 +503,10 @@
         let currentIndex = 0;
         let score = 0;
         let selectedOption = null;
+        
+        // Timer Variables
+        let timeLeft = 180; // 3 minutes
+        let timerInterval;
 
         pdfUpload.addEventListener('change', (e) => {
             const file = e.target.files[0];
@@ -576,8 +567,8 @@
 
             validSentences.sort(() => 0.5 - Math.random());
             const selectedSentences = validSentences.slice(0, 10);
-            
             const questions = [];
+            
             const allWords = text.replace(/[^a-zA-Z\s]/g, '').split(/\s+/).filter(w => w.length > 3);
             const uniqueWords = [...new Set(allWords)];
 
@@ -607,6 +598,7 @@
                 if (type === 'fill') {
                     words[targetIndex] = "________";
                     questionText = words.join(' ');
+                    questions.push({ type: 'fill', text: questionText, answer: cleanTarget, options: [cleanTarget] });
                 } else if (type === 'truefalse') {
                     if (Math.random() > 0.5) {
                         let fakeWord = uniqueWords[Math.floor(Math.random() * uniqueWords.length)];
@@ -642,8 +634,28 @@
         function startQuiz() {
             currentIndex = 0;
             score = 0;
+            timeLeft = 180;
             switchScreen('quiz');
+            startTimer();
             renderQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            const timerEl = document.getElementById('timerDisplay');
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const m = Math.floor(timeLeft / 60);
+                const s = timeLeft % 60;
+                timerEl.textContent = `⏱️ 0${m}:${s < 10 ? '0' : ''}${s}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Time's up!");
+                    showResults();
+                }
+            }, 1000);
         }
 
         function renderQuestion() {
@@ -653,21 +665,59 @@
             document.getElementById('qCounter').textContent = `Question ${currentIndex + 1} of ${currentQuestions.length}`;
             document.getElementById('qScore').textContent = `Score: ${score}`;
             document.getElementById('progressFill').style.width = `${((currentIndex) / currentQuestions.length) * 100}%`;
-
             document.getElementById('questionText').innerHTML = q.text;
 
             const grid = document.getElementById('optionsGrid');
             grid.innerHTML = '';
-            
             document.getElementById('nextBtn').style.display = 'none';
 
-            q.options.forEach(opt => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn';
-                btn.textContent = opt;
-                btn.onclick = () => selectOption(btn, opt, q);
-                grid.appendChild(btn);
-            });
+            // If it's a fill-in-the-blank, create a special input mode
+            if (q.type === 'fill') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'option-btn';
+                input.placeholder = 'Type your answer here...';
+                input.style.width = '100%';
+                input.style.outline = 'none';
+                
+                const submitBtn = document.createElement('button');
+                submitBtn.className = 'btn';
+                submitBtn.textContent = 'Submit Answer';
+                submitBtn.style.marginTop = '10px';
+                
+                submitBtn.onclick = () => {
+                    if (selectedOption !== null) return;
+                    const val = input.value.trim();
+                    selectedOption = val;
+                    
+                    if (val.toLowerCase() === q.answer.toLowerCase()) {
+                        score++;
+                        input.style.borderColor = 'var(--success)';
+                        input.style.color = 'var(--success)';
+                        submitBtn.textContent = '✅ Correct!';
+                    } else {
+                        input.style.borderColor = 'var(--error)';
+                        input.style.color = 'var(--error)';
+                        submitBtn.textContent = `❌ Incorrect (Answer: ${q.answer})`;
+                    }
+                    submitBtn.disabled = true;
+                    document.getElementById('qScore').textContent = `Score: ${score}`;
+                    document.getElementById('nextBtn').style.display = 'block';
+                };
+                
+                grid.appendChild(input);
+                grid.appendChild(submitBtn);
+                input.focus();
+            } else {
+                // MCQ or True/False
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => selectOption(btn, opt, q);
+                    grid.appendChild(btn);
+                });
+            }
         }
 
         function selectOption(btn, opt, q) {
@@ -699,6 +749,7 @@
         });
 
         function showResults() {
+            clearInterval(timerInterval);
             switchScreen('result');
             document.getElementById('progressFill').style.width = '100%';
             document.getElementById('finalScore').textContent = score;
@@ -706,6 +757,10 @@
             const title = document.getElementById('resultTitle');
             const sub = document.getElementById('resultSub');
             
+            if (score >= 7) {
+                fireConfetti(); // Boom!
+            }
+
             if (score === 10) {
                 title.textContent = "Perfect Score! 🏆";
                 sub.textContent = "You've mastered this PDF.";
